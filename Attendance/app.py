@@ -47,11 +47,15 @@ def view_attendance():
         return
 
     print("\nAttendance Status")
-    print("-" * 45)
+    print("-" * 55)
+    print(f"{'Participant ID':<18}{'Name':<20}{'Status'}")
+    print("-" * 55)
 
     for participant_id, details in participants.items():
-        status = details["attendance"] or "Not Marked"
-        print(f"ID: {participant_id} | Name: {details['name']} | Status: {status}")
+        status = details["attendance"] if details["attendance"] else "Not Marked"
+        print(f"{participant_id:<18}{details['name']:<20}{status}")
+
+    print("-" * 55)
 
 def attendance_summary():
     present = 0
@@ -95,3 +99,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    print("-" * 55)
