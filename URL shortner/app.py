@@ -1,11 +1,25 @@
+from flask import Flask, redirect
 import string
 import random
+import threading
+
+app = Flask(__name__)
 
 urls = {}
 
 def generate_short_code():
     characters = string.ascii_letters + string.digits
     return ''.join(random.choice(characters) for _ in range(6))
+
+@app.route("/<short_code>")
+def redirect_url(short_code):
+    if short_code in urls:
+        return redirect(urls[short_code])
+
+    return "Short URL not found.", 404
+
+def start_server():
+    app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)
 
 def shorten_url():
     original_url = input("Enter the URL: ").strip()
@@ -14,6 +28,9 @@ def shorten_url():
         print("URL cannot be empty.")
         return
 
+    if not original_url.startswith(("http://", "https://")):
+        original_url = "https://" + original_url
+
     short_code = generate_short_code()
 
     while short_code in urls:
@@ -21,7 +38,8 @@ def shorten_url():
 
     urls[short_code] = original_url
 
-    print(f"Short URL: https://short.ly/{short_code}")
+    print(f"Short code: {short_code}")
+    print(f"Short URL: http://127.0.0.1:5000/{short_code}")
 
 def retrieve_url():
     short_code = input("Enter the short code: ").strip()
@@ -40,11 +58,14 @@ def view_urls():
     print("-" * 60)
 
     for short_code, original_url in urls.items():
-        print(f"https://short.ly/{short_code} -> {original_url}")
+        print(f"http://127.0.0.1:5000/{short_code} -> {original_url}")
 
     print("-" * 60)
 
 def main():
+    server_thread = threading.Thread(target=start_server, daemon=True)
+    server_thread.start()
+
     while True:
         print("\nURL Shortener")
         print("1. Shorten URL")
