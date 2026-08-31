@@ -1,0 +1,11 @@
+
+## `.gitignore`
+
+Copy this:
+
+```gitignore
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
