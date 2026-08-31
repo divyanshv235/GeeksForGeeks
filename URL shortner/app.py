@@ -1,80 +1,70 @@
-import csv
-from datetime import datetime
+import string
+import random
 
-FILE_NAME = "attendance.csv"
+urls = {}
 
-def mark_attendance():
-    name = input("Enter student name: ")
-    status = input("Enter attendance (P/A): ").upper()
+def generate_short_code():
+    characters = string.ascii_letters + string.digits
+    return ''.join(random.choice(characters) for _ in range(6))
 
-    if status not in ["P", "A"]:
-        print("Invalid attendance status.")
+def shorten_url():
+    original_url = input("Enter the URL: ").strip()
+
+    if not original_url:
+        print("URL cannot be empty.")
         return
 
-    date = datetime.now().strftime("%Y-%m-%d")
+    short_code = generate_short_code()
 
-    with open(FILE_NAME, "a", newline="") as file:
-        writer = csv.writer(file)
-        writer.writerow([name, date, status])
+    while short_code in urls:
+        short_code = generate_short_code()
 
-    print("Attendance marked successfully.")
+    urls[short_code] = original_url
 
-def view_attendance():
-    try:
-        with open(FILE_NAME, "r") as file:
-            reader = csv.reader(file)
-            records = list(reader)
+    print(f"Short URL: https://short.ly/{short_code}")
 
-            if not records:
-                print("No attendance records found.")
-                return
+def retrieve_url():
+    short_code = input("Enter the short code: ").strip()
 
-            print("\nAttendance Records")
-            for record in records:
-                print(f"Name: {record[0]} | Date: {record[1]} | Status: {record[2]}")
-    except FileNotFoundError:
-        print("No attendance records found.")
-
-def attendance_percentage():
-    name = input("Enter student name: ")
-    present = 0
-    total = 0
-
-    try:
-        with open(FILE_NAME, "r") as file:
-            reader = csv.reader(file)
-
-            for record in reader:
-                if record[0].lower() == name.lower():
-                    total += 1
-                    if record[2] == "P":
-                        present += 1
-
-        if total == 0:
-            print("No records found.")
-        else:
-            percentage = (present / total) * 100
-            print(f"Attendance: {percentage:.2f}%")
-    except FileNotFoundError:
-        print("No attendance records found.")
-
-while True:
-    print("\nAttendance Tracker")
-    print("1. Mark Attendance")
-    print("2. View Attendance")
-    print("3. Check Attendance Percentage")
-    print("4. Exit")
-
-    choice = input("Enter your choice: ")
-
-    if choice == "1":
-        mark_attendance()
-    elif choice == "2":
-        view_attendance()
-    elif choice == "3":
-        attendance_percentage()
-    elif choice == "4":
-        print("Exiting...")
-        break
+    if short_code in urls:
+        print(f"Original URL: {urls[short_code]}")
     else:
-        print("Invalid choice.")
+        print("Short URL not found.")
+
+def view_urls():
+    if not urls:
+        print("No URLs have been shortened.")
+        return
+
+    print("\nShortened URLs")
+    print("-" * 60)
+
+    for short_code, original_url in urls.items():
+        print(f"https://short.ly/{short_code} -> {original_url}")
+
+    print("-" * 60)
+
+def main():
+    while True:
+        print("\nURL Shortener")
+        print("1. Shorten URL")
+        print("2. Retrieve Original URL")
+        print("3. View All URLs")
+        print("4. Exit")
+
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "1":
+            shorten_url()
+        elif choice == "2":
+            retrieve_url()
+        elif choice == "3":
+            view_urls()
+        elif choice == "4":
+            print("Thank you for using URL Shortener.")
+            break
+        else:
+            print("Invalid choice. Please try again.")
+
+if __name__ == "__main__":
+    main()
